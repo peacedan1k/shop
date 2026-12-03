@@ -7,7 +7,7 @@ import { Product } from './entities/product.entity.js';
 import { QueryFindProductDto } from './dto/query-product.dto.js';
 import { ConflictException } from '@nestjs/common';
 import { Offer } from '../offer/entities/offer.entity.js';
-import { PublicOfferDto } from './dto/responce-offer.dto.js';
+import { PublicOfferDto } from './dto/response-offer.dto.js';
 import { plainToInstance } from 'class-transformer';
 
 

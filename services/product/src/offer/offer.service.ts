@@ -5,6 +5,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Offer } from './entities/offer.entity.js';
 import { Repository } from 'typeorm';
 import { RedisService } from '../common/redis/redis.service.js';
+import { QueryFindOffersDto } from './dto/query-offer.dto.js';
 
 
 @Injectable()
@@ -25,9 +26,41 @@ export class OfferService {
 		return await this.offerRepository.save(offer)
 	}
 
-	findAll() {
-		return `This action returns all offer`;
-	}
+	async findAll(dto: QueryFindOffersDto) {
+    const qb = this.offerRepository
+        .createQueryBuilder('offer');
+
+    if (dto.districtId) {
+        qb.andWhere(
+            'offer.district_id = :districtId',
+            { districtId: dto.districtId }
+        );
+    }
+
+    if (dto.productId) {
+        qb.andWhere(
+            'offer.product_id = :productId',
+            { productId: dto.productId }
+        );
+    }
+
+    if (dto.weight) {
+        qb.andWhere(
+            'offer.weight = :weight',
+            { weight: dto.weight }
+        );
+    }
+
+    if (dto.sortByPrice) {
+        qb.addOrderBy('offer.price', dto.sortByPrice);
+    }
+
+    if (dto.sortByDate) {
+        qb.addOrderBy('offer.created_at', dto.sortByDate);
+    }
+
+    return qb.getMany();
+}
 
 	async findOne(id: string) {
 		const offer = await this.offerRepository.findOne({
@@ -41,11 +74,29 @@ export class OfferService {
 		return offer;
 	}
 
-	update(id: string, updateOfferDto: UpdateOfferDto) {
-		return `This action updates a #${id} offer`;
+	async update(id: string, updateOfferDto: UpdateOfferDto) {
+		const offer = await this.offerRepository.findOne({
+			where:{
+				id:id
+			}
+		})
+		if(!offer){
+			throw new NotFoundException(`Offer с id: ${id} не найден.`)
+		}
+		Object.assign(offer, updateOfferDto)
+		return await this.offerRepository.save(offer)
 	}
 
-	remove(id: string) {
-		return `This action removes a #${id} offer`;
+	async remove(id: string) {
+		try{
+			const result = await this.offerRepository.delete(id)
+			if (!result.affected) {
+				throw new NotFoundException(`Товара с id: ${id} не найдено.`);
+			}
+			return result;
+		}catch (error) {
+			return error;
+		}
+		
 	}
 }

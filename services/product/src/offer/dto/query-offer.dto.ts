@@ -1,4 +1,4 @@
-import { IsEnum, IsOptional, IsString, IsUUID } from 'class-validator';
+import { IsEnum, IsNumber, IsOptional, IsString, IsUUID } from 'class-validator';
 export enum SortOrder {
     ASC = 'ASC',
     DESC = 'DESC',
@@ -7,7 +7,7 @@ export enum SortOrder {
 export class QueryFindOffersDto {
     @IsOptional()
     @IsUUID()
-    produtctId?: string;
+    productId?: string;
 
     @IsOptional()
     @IsEnum(SortOrder)
@@ -19,6 +19,9 @@ export class QueryFindOffersDto {
 
     @IsOptional()
     @IsUUID()
-    districtId: string;
+    districtId?: string;
     
+    @IsOptional()
+    @IsNumber()
+    weight: number;
 }
