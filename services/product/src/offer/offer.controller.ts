@@ -1,7 +1,8 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete , Query} from '@nestjs/common';
 import { OfferService } from './offer.service.js';
 import { CreateOfferDto } from './dto/create-offer.dto.js';
 import { UpdateOfferDto } from './dto/update-offer.dto.js';
+import { QueryFindOffersDto } from './dto/query-offer.dto.js';
 
 @Controller('offer')
 export class OfferController {
@@ -13,8 +14,8 @@ export class OfferController {
 	}
 
 	@Get()
-	findAll() {
-		return this.offerService.findAll();
+	findAll(@Query() dto: QueryFindOffersDto) {
+		return this.offerService.findAll(dto);
 	}
 
 	@Get(':id')
