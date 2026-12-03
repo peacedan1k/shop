@@ -26,6 +26,11 @@ export class ProductController {
 		return this.productService.findOne(id);
 	}
 
+	@Get(':productId/offers')
+	findOffers(@Param('productId', UUID_PIPE) id:string){
+		return this.productService.findOffersForProduct(id);
+	}
+
 	@Patch(':id')
 	update(@Param('id', UUID_PIPE) id: string, @Body() updateProductDto: UpdateProductDto) {
 		return this.productService.update(id, updateProductDto);

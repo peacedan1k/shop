@@ -6,6 +6,9 @@ import { Repository, QueryFailedError} from 'typeorm';
 import { Product } from './entities/product.entity.js';
 import { QueryFindProductDto } from './dto/query-product.dto.js';
 import { ConflictException } from '@nestjs/common';
+import { Offer } from '../offer/entities/offer.entity.js';
+import { PublicOfferDto } from './dto/responce-offer.dto.js';
+import { plainToInstance } from 'class-transformer';
 
 
 @Injectable()
@@ -13,6 +16,8 @@ export class ProductService {
 	constructor(
 		@InjectRepository(Product)
 		private readonly productRepository: Repository<Product>,
+		@InjectRepository(Offer)
+		private readonly offerRepository: Repository<Offer>
 	) {}
 	async create(createProductDto: CreateProductDto) {
 		const product = await this.productRepository.create(createProductDto);
@@ -55,6 +60,19 @@ export class ProductService {
 		}
 		return product;
 	}
+	async findOffersForProduct(productId: string) {
+		const offers = this.offerRepository
+        .createQueryBuilder('offer')
+        .distinctOn(['offer.district_id', 'offer.weight'])
+        .where('offer.product_id = :productId', { productId })
+        .orderBy('offer.district_id', 'ASC')
+        .addOrderBy('offer.weight', 'ASC')
+        .addOrderBy('offer.created_at', 'ASC')
+        .getMany(); 
+    return  plainToInstance(PublicOfferDto, offers, {
+        excludeExtraneousValues: true,
+    })
+    }
 
 	async update(id: string, updateProductDto: UpdateProductDto) {
 		const product = await this.productRepository.findOne({
