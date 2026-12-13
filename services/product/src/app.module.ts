@@ -10,6 +10,7 @@ import { ProductModule } from './product/product.module.js';
 import { DistrictModule } from './district/district.module.js';
 import { BookingModule } from './booking/booking.module.js';
 import { RedisModule } from './common/redis/redis.module.js';
+import { OrderModule } from './order/order.module.js';
 
 @Module({
 	imports: [
@@ -26,7 +27,8 @@ import { RedisModule } from './common/redis/redis.module.js';
 		ProductModule,
 		DistrictModule,
 		BookingModule,
-		RedisModule
+		RedisModule,
+		OrderModule
 	],
 	controllers: [AppController],
 	providers: [AppService],
