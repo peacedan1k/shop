@@ -1,4 +1,4 @@
-import { IsEnum, IsOptional, IsString } from 'class-validator';
+import { IsBoolean, IsEnum, IsNumber, IsOptional, IsString, ValidateIf } from 'class-validator';
 export enum SortOrder {
 	ASC = 'ASC',
 	DESC = 'DESC',
@@ -17,4 +17,11 @@ export class QueryFindProductDto {
 	@IsEnum(SortOrder)
 	sortByDate?: SortOrder;
 
+	@IsOptional()
+	@IsNumber()
+	price?: number;
+	
+	@ValidateIf((o) => o.price !== undefined)
+	@IsBoolean()
+	greater?: boolean;
 }

@@ -9,6 +9,7 @@ import { ConflictException } from '@nestjs/common';
 import { Offer } from '../offer/entities/offer.entity.js';
 import { PublicOfferDto } from './dto/response-offer.dto.js';
 import { plainToInstance } from 'class-transformer';
+import { RedisService } from '../common/redis/redis.service.js';
 
 
 @Injectable()
@@ -17,13 +18,15 @@ export class ProductService {
 		@InjectRepository(Product)
 		private readonly productRepository: Repository<Product>,
 		@InjectRepository(Offer)
-		private readonly offerRepository: Repository<Offer>
+		private readonly offerRepository: Repository<Offer>,
+		private readonly redisService: RedisService,
 	) {}
 	async create(createProductDto: CreateProductDto) {
 		const product = await this.productRepository.create(createProductDto);
 		return await this.persist(product);
 	}
 	async findAll(dto: QueryFindProductDto) {
+	const keyForRedis = `products:${dto.slug ?? ''}:${dto.sortByPrice ?? ''}:${dto.sortByDate ?? ''}:${dto.price ?? ''}:${dto.greater ?? ''}`;
     const qb = this.productRepository
         .createQueryBuilder('product')
         .innerJoin('product.category', 'category');
@@ -45,8 +48,22 @@ export class ProductService {
     if (dto.sortByDate) {
         qb.addOrderBy('product.createdAt', dto.sortByDate);
     }
+	
+	if(dto.price){
+		if(dto.greater){
+		qb.andWhere('product.pricePerGram >= :price', { price: dto.price });
+		}else if(!dto.greater){
+			qb.andWhere('product.pricePerGram <= :price', { price: dto.price });
+		}
+	}
 
-    return qb.getMany();
+	const products = await this.redisService.get(keyForRedis)
+	if (products){
+		return JSON.parse(products);
+	}
+	const productsFromPostgres = await  qb.getMany();
+	await this.redisService.set(keyForRedis, JSON.stringify(productsFromPostgres))
+    return productsFromPostgres;
 }
 
 	async findOne(id: string) {
@@ -65,6 +82,7 @@ export class ProductService {
         .createQueryBuilder('offer')
         .distinctOn(['offer.district_id', 'offer.weight'])
         .where('offer.product_id = :productId', { productId })
+		.andWhere('offer.booked_id IS NULL')
         .orderBy('offer.district_id', 'ASC')
         .addOrderBy('offer.weight', 'ASC')
         .addOrderBy('offer.created_at', 'ASC')
