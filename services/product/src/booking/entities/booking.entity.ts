@@ -7,6 +7,7 @@ import {
 	UpdateDateColumn,
 } from 'typeorm';
 import type { Offer } from '../../offer/entities/offer.entity.js';
+import type { Order } from '../../order/entities/order.entity.js';
 
 @Entity({ name: 'booking' })
 export class Booking {
@@ -27,4 +28,7 @@ export class Booking {
 
 	@UpdateDateColumn({ type: 'timestamptz', name: 'updated_at' })
 	updatedAt: Date;
+
+	@OneToOne('Order', 'booking')
+	order: Order;
 }
