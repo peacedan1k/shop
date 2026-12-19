@@ -6,11 +6,11 @@ import { Repository, DataSource } from 'typeorm';
 import { Order } from './entities/order.entity.js';
 import { BookingService } from '../booking/booking.service.js';
 import { Offer } from '../offer/entities/offer.entity.js';
-import { ConfigService } from '@nestjs/config';
 import { XmrToRub } from '../crypto/get-xmr-rub.rate.js';
 import { minorToXmr } from '../crypto/minor-to-xmr.js';
 import { GetSubaddressMonero } from '../crypto/get-subbadress-monero.js';
 import { randomUUID } from 'crypto';
+import { GetTransfersMonero } from '../crypto/get-transfers-monero.js';
 
 @Injectable()
 export class OrderService {
@@ -19,7 +19,8 @@ export class OrderService {
       private readonly orderRepository: Repository<Order>,
       private readonly bookingService: BookingService,
       private readonly dataSource: DataSource,
-      private readonly monero: GetSubaddressMonero,
+      private readonly getSubbAddress: GetSubaddressMonero,
+      private readonly amountAndConfirmations: GetTransfersMonero,
       private readonly xmrToRub: XmrToRub,
     ) {}
 
@@ -28,7 +29,7 @@ export class OrderService {
     // внешние вызовы — до транзакции
     const rateRubPerXmr = await this.xmrToRub.getXmrRubRate();
     const { address: paymentAddress, addressIndex } =
-        await this.monero.createSubaddress(`order-${orderId}`);
+        await this.getSubbAddress.createSubaddress(`order-${orderId}`);
 
     return this.dataSource.transaction(async (manager) => {
         const offer = await manager.findOne(Offer, {
@@ -72,9 +73,52 @@ export class OrderService {
         };
     });
 }
+  async checkPayment(id:string){
+    const order = await this.orderRepository.findOne({
+      where:{
+        id
+      }
+    })
+    if(!order){
+      throw new NotFoundException("Заказа с указанным id не найдено")
+    }
+    const transfers = await this.amountAndConfirmations.getTransfers(order.addressIndex)
+    const amount = transfers.reduce((sum, t)=>sum+BigInt(t.amount), 0n);
+    const minConf = transfers.length
+    ? Math.min(...transfers.map((t) => t.confirmations))
+    : 0;
+    const expected = BigInt(order.amountMinor);
+    if(amount >= expected && minConf >=10){
+      const result = await this.orderRepository
+      .createQueryBuilder()
+      .update(Order)  
+      .set({ status: 'paid', paidAt: () => 'now()' })
+      .where("id = :id", { id: order.id })
+      .execute()
+      return { status: result.affected ? 'paid' : 'pending' };
+    }
+    if(amount > 0  && amount<expected){
+      return { status: 'underpaid', received: amount.toString()}
+    }
+    return {status:'pending', received: amount.toString()}
+
+  }
 
   findAll() {
     return `This action returns all order`;
+  }
+
+  async getInfo(id: string, userId: string){
+    const offer = await this.orderRepository.find({
+      where:{
+        id,
+        userId: userId,
+        status: "paid"
+      }, relations:{
+        offer:true
+      }
+    })
+    return offer;
   }
 
   findOne(id: number) {

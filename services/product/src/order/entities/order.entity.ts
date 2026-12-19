@@ -3,16 +3,22 @@ import {
     CreateDateColumn,
     Entity,
     JoinColumn,
+    ManyToOne,
     OneToOne,
     PrimaryGeneratedColumn,
     UpdateDateColumn,
 } from 'typeorm';
 import type { Booking } from '../../booking/entities/booking.entity.js';
+import type { Offer } from '../../offer/entities/offer.entity.js';
 
 @Entity({ name: 'order' })
 export class Order {
     @PrimaryGeneratedColumn('uuid')
     id: string;
+
+    @ManyToOne('Offer', 'orders', { nullable: false, onDelete: 'NO ACTION' })
+    @JoinColumn({ name: 'offer_id' })
+    offer: Offer;
 
     @Column({ type: 'uuid', name: 'offer_id' })
     offerId: string;
