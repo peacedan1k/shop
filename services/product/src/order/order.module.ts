@@ -5,12 +5,12 @@ import { Order } from './entities/order.entity.js';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { BookingModule } from '../booking/booking.module.js';
 import { XmrToRub } from '../crypto/get-xmr-rub.rate.js';
-import { GetSubaddressMonero } from '../crypto/get-subbadress-monero.js';
-import { GetTransfersMonero } from '../crypto/get-transfers-monero.js';
+import { OrderSchedulerService } from './order.expiry.cron.js';
+import { Monero } from '../crypto/monero.js';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Order]), BookingModule],
-  controllers: [OrderController],
-  providers: [OrderService, XmrToRub, GetSubaddressMonero, GetTransfersMonero],
+	imports: [TypeOrmModule.forFeature([Order]), BookingModule],
+	controllers: [OrderController],
+	providers: [OrderSchedulerService, OrderService, XmrToRub, Monero],
 })
 export class OrderModule {}

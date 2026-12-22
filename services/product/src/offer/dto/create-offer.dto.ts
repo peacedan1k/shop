@@ -1,23 +1,22 @@
-import { IsLatLong, IsNotEmpty, IsNumber, IsUrl, IsUUID } from "class-validator";
-import { IsImageKey } from "../../common/decorators/is-image-key.decorator.js";
+import { IsLatLong, IsNotEmpty, IsNumber, IsUrl, IsUUID } from 'class-validator';
+import { IsImageKey } from '../../common/decorators/is-image-key.decorator.js';
 
 export class CreateOfferDto {
-    @IsUUID()
+	@IsUUID()
 	productId: string;
 
-    @IsUUID()
+	@IsUUID()
 	districtId: string;
 
-    @IsLatLong()
+	@IsLatLong()
 	coordinates: string;
 
-    @IsImageKey()
+	@IsImageKey()
 	imageLink: string;
 
-    @IsNumber()
+	@IsNumber()
 	weight: number;
 
-    @IsUUID()
+	@IsUUID()
 	createdBy: string;
 }
-

@@ -1,4 +1,15 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Query, ParseUUIDPipe, BadRequestException } from '@nestjs/common';
+import {
+	Controller,
+	Get,
+	Post,
+	Body,
+	Patch,
+	Param,
+	Delete,
+	Query,
+	ParseUUIDPipe,
+	BadRequestException,
+} from '@nestjs/common';
 import { ProductService } from './product.service.js';
 import { CreateProductDto } from './dto/create-product.dto.js';
 import { UpdateProductDto } from './dto/update-product.dto.js';
@@ -6,7 +17,7 @@ import { QueryFindProductDto } from './dto/query-product.dto.js';
 
 const UUID_PIPE = new ParseUUIDPipe({
 	exceptionFactory: () => new BadRequestException('Неверный формат ID. Ожидается валидный UUID.'),
-}); 
+});
 @Controller('product')
 export class ProductController {
 	constructor(private readonly productService: ProductService) {}
@@ -27,7 +38,7 @@ export class ProductController {
 	}
 
 	@Get(':productId/offers')
-	findOffers(@Param('productId', UUID_PIPE) id:string){
+	findOffers(@Param('productId', UUID_PIPE) id: string) {
 		return this.productService.findOffersForProduct(id);
 	}
 

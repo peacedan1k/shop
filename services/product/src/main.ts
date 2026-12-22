@@ -8,7 +8,14 @@ async function bootstrap() {
 
 	// Устанавливаем лимит, например, 1 мегабайт
 	app.useBodyParser('json', { limit: '1mb' });
-	app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform:true,transformOptions: { enableImplicitConversion: true }}));
+	app.useGlobalPipes(
+		new ValidationPipe({
+			whitelist: true,
+			forbidNonWhitelisted: true,
+			transform: true,
+			transformOptions: { enableImplicitConversion: true },
+		}),
+	);
 	app.useGlobalPipes(new ValidationPipe({ transform: true }));
 
 	await app.listen(process.env.PORT ?? 3000);

@@ -11,12 +11,14 @@ import { DistrictModule } from './district/district.module.js';
 import { BookingModule } from './booking/booking.module.js';
 import { RedisModule } from './common/redis/redis.module.js';
 import { OrderModule } from './order/order.module.js';
+import { ScheduleModule } from '@nestjs/schedule';
 
 @Module({
 	imports: [
 		ConfigModule.forRoot({
 			isGlobal: true,
 		}),
+		ScheduleModule.forRoot(),
 		TypeOrmModule.forRootAsync({
 			imports: [ConfigModule],
 			useFactory: getTypeOrmConfig,
@@ -28,7 +30,7 @@ import { OrderModule } from './order/order.module.js';
 		DistrictModule,
 		BookingModule,
 		RedisModule,
-		OrderModule
+		OrderModule,
 	],
 	controllers: [AppController],
 	providers: [AppService],
