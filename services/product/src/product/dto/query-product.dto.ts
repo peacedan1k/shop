@@ -20,7 +20,7 @@ export class QueryFindProductDto {
 	@IsOptional()
 	@IsNumber()
 	price?: number;
-	
+
 	@ValidateIf((o) => o.price !== undefined)
 	@IsBoolean()
 	greater?: boolean;

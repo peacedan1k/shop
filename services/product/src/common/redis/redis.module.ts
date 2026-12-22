@@ -1,7 +1,7 @@
 import { Module, Global } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { RedisService } from './redis.service.js';
-import { createRedisClient } from '../../config/redis.config.js'; 
+import { createRedisClient } from '../../config/redis.config.js';
 
 @Global()
 @Module({

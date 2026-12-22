@@ -13,10 +13,10 @@ export class District {
 	@PrimaryGeneratedColumn('uuid')
 	id: string;
 
-	@Column({ type: 'varchar', name: 'name', length: 20, unique:true })
+	@Column({ type: 'varchar', name: 'name', length: 20, unique: true })
 	name: string;
 
-	@Column({type: 'text', name:"about_district"})
+	@Column({ type: 'text', name: 'about_district' })
 	aboutDistrict: string;
 
 	@Column({ type: 'varchar', name: 'slug', length: 20, unique: true })

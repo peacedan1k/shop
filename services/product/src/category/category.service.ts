@@ -64,7 +64,6 @@ export class CategoryService {
 		}
 	}
 
-
 	private async persist(category: Category) {
 		try {
 			return await this.categoryRepository.save(category);

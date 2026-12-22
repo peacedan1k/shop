@@ -1,6 +1,6 @@
 import { IsUUID } from 'class-validator';
 
 export class CreateBookingDto {
-    @IsUUID()
-    offerId: string;
+	@IsUUID()
+	offerId: string;
 }

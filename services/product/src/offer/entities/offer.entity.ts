@@ -7,12 +7,12 @@ import {
 	OneToOne,
 	PrimaryGeneratedColumn,
 	UpdateDateColumn,
-	OneToMany
+	OneToMany,
 } from 'typeorm';
 import type { Product } from '../../product/entities/product.entity.js';
 import type { District } from '../../district/entities/district.entity.js';
 import type { Booking } from '../../booking/entities/booking.entity.js';
-import {Order} from '../../order/entities/order.entity.js'
+import { Order } from '../../order/entities/order.entity.js';
 
 @Entity({ name: 'offer' })
 export class Offer {

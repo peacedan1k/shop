@@ -1,5 +1,7 @@
 import { Injectable, Inject } from '@nestjs/common';
 import Redis from 'ioredis';
+import { Timestamp } from 'typeorm/driver/mongodb/bson.typings.js';
+import { inflate } from 'zlib';
 
 @Injectable()
 export class RedisService {
@@ -24,7 +26,13 @@ export class RedisService {
 	async del(key: string) {
 		return await this.client.del(key);
 	}
-    async zREM(name:string,key:string){
-        return await this.client.zrem(name, key)
-    }
+	async zREM(name: string, key: string) {
+		return await this.client.zrem(name, key);
+	}
+	async zADD(name: string, key: string, expiresAt: number) {
+		return await this.client.zadd(name, expiresAt, key);
+	}
+	async zRANGE(name: string) {
+		return await this.client.zrangebyscore(name, '-inf', `(${Date.now()}`);
+	}
 }
